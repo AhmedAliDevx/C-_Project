@@ -1,0 +1,12 @@
+1
+Ahmed 
+1
+bank
+2
+Fahad
+1
+Cash
+3
+Hammad
+1
+Bank
