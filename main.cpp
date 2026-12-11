@@ -41,6 +41,49 @@ struct User {
     string accountNames[MAX_ACCOUNTS];
     Budget userBudget;
 };
+
+// Reusable helper functions
+void displayUsers(User users[], int userCount){
+    for(int i = 0; i < userCount; i++){
+        cout << "  " << users[i].userID << " - " << users[i].name << endl;
+    }
+}
+
+int findUserIndex(User users[], int userCount, int searchID){
+    for(int i = 0; i < userCount; i++){
+        if(users[i].userID == searchID){
+            return i;
+        }
+    }
+    return -1;
+}
+
+void getMonthYear(int &year, int &month){
+    cout << "Year (for example 2026): ";
+    cin >> year;
+    cout << "Month (1-12): ";
+    cin >> month;
+    while(month < 1 || month > 12){
+        cout << "Invalid Month. Please enter month again (1-12): ";
+        cin >> month;
+    }
+}
+
+bool getTransactionMonth(const string &date, int &year, int &month){
+    if(date.size() < 7) return false;
+    year = stoi(date.substr(0, 4));
+    month = stoi(date.substr(5, 2));
+    return true;
+}
+
+bool isExpense(const string &type){
+    return type == "Expense" || type == "expense";
+}
+
+bool isIncome(const string &type){
+    return type == "Income" || type == "income";
+}
+
 void loadDemoData(User users[], int &userCount,
                   Transaction transactions[], int &transactionCount) {
 
@@ -100,7 +143,7 @@ void loadDemoData(User users[], int &userCount,
         // MAY
         {1011, "2026-05-05", 85000, "Income", "", "Others", "Monthly salary", 0},
         {1012, "2026-05-11", 9000, "Expense", "", "Food", "Grocery shopping", 0},
-        {1013, "2026-05-25", 7000, "Expense", "", "Education", "Course fee", 0},
+        {1013, "2026-05-25", 7000, "Expense", "", "Others", "Course fee", 0},
 
         // JUNE
         {1014, "2026-06-05", 85000, "Income", "", "Others", "Monthly salary", 0},
@@ -118,7 +161,7 @@ void loadDemoData(User users[], int &userCount,
         // SEPTEMBER
         {1021, "2026-09-05", 85000, "Income", "", "Others", "Monthly salary", 0},
         {1022, "2026-09-10", 10000, "Expense", "", "Food", "Grocery shopping", 0},
-        {1023, "2026-09-24", 8000, "Expense", "", "Education", "Books and supplies", 0},
+        {1023, "2026-09-24", 8000, "Expense", "", "Others", "Books and supplies", 0},
 
         // OCTOBER
         {1024, "2026-10-05", 85000, "Income", "", "Others", "Monthly salary", 0},
@@ -160,10 +203,7 @@ void recordTransaction(User users[], int userCount, Transaction transactions[], 
     }
     cout << "Users:\n";
 
-    for(int i = 0; i < userCount; i++) {
-        cout << "  " << users[i].userID
-             << " - " << users[i].name << endl;
-    }
+    displayUsers(users, userCount);
     int searchID;
 
     cout << "Enter user ID (0 to cancel): ";
@@ -172,14 +212,7 @@ void recordTransaction(User users[], int userCount, Transaction transactions[], 
     if(searchID == 0) {
         return;
     }
-    int userIndex = -1;
-
-    for(int i = 0; i < userCount; i++) {
-        if(users[i].userID == searchID) {
-            userIndex = i;
-            break;
-        }
-    }
+    int userIndex = findUserIndex(users, userCount, searchID);
     if(userIndex == -1) {
         cout << "User not found.\n";
         return;
@@ -244,59 +277,23 @@ void recordTransaction(User users[], int userCount, Transaction transactions[], 
          << transactions[transactionCount].transactionID << ".\n";
     transactionCount++;
 }
-void Budgets(User users[], int &userCount){
-        cout<<"=== Budgets === \n";
+void setTotalBudget(User users[], int userindex){
 
-         if(userCount == 0) {
-        cout << "There are no users yet. Add a user first (main menu option 1).\n";
-        return;   
-        }
-
-        cout<<"User:\n";
-        for(int i = 0; i < userCount; i++){
-            cout<<"  "<<users[i].userID<<" - "<<users[i].name<<endl;
-        }
-        int searchID;
-        cout<<"Enter user ID (0 to cancel): ";
-        cin>>searchID;
-        if(searchID == 0){
-            return;
-        }
-        int userindex = -1;
-        for(int i = 0; i < userCount; i++){
-            if(users[i].userID == searchID){
-                userindex = i;
-                break;
-            }
-        }
-        if(userindex == -1){
-            cout<<"User not found.";
-            return;
-        }
-        int userChoice;
-        do {
-         cout<<"1. Set total monthly budget\n"
-            <<"2. Set a category limit\n"
-            <<"3. Set warning limit (percent)\n"
-            <<"4. Set high-spending amount for single expenses\n"
-            <<"5. View budget settings\n"
-            <<"0. Back\n"
-            <<"Choose an option: ";
-            cin>>userChoice;
-            switch(userChoice){
-                case 1: {
                         double monthly_budget;
                         cout<<"Total monthly budget (0 to remove): ";
                         cin>>monthly_budget;
                         users[userindex].userBudget.totalMonthlyLimit = monthly_budget;
                         if(monthly_budget == 0){
-                            break;
+                            return;
                         }
                         cout<<"Budget Saved.\n"
                             <<"\n";
-                        break;
-                    }
-                case 2: {
+                        
+                    
+}
+
+void setCategoryBudget(User users[], int userindex){
+
                         cout<<"Categories: \n";
                         for(int i = 0; i < NUM_CATEGORIES; i++){
                             cout<<"  "<<i + 1<<". "<<categoryNames[i]<<endl;
@@ -315,9 +312,12 @@ void Budgets(User users[], int &userCount){
                         users[userindex].userBudget.Category_Limit[category_Choice - 1] = cat_Limit;
                         cout<<"Budget Saved.\n"
                             <<"\n";
-                        break;
-                    }
-                case 3: {
+                        
+                    
+}
+
+void setWarningLimit(User users[], int userindex){
+
                         int user_Percent;
                         cout<<"Warn when this percent of a limit is used (1-100): ";
                         cin>>user_Percent;
@@ -328,21 +328,27 @@ void Budgets(User users[], int &userCount){
                         users[userindex].userBudget.warningPercent = user_Percent;
                         cout<<"Budget Saved.\n"
                             <<"\n";
-                        break;
-                }
-                case 4: {
+                        
+                
+}
+
+void setHighSpendingAmount(User users[], int userindex){
+
                         double user_hs_choice;
                         cout<<"High-spending amount (0 to turn off): ";
                         cin>>user_hs_choice;
                         if(user_hs_choice == 0){
-                            break;
+                            return;
                         }
                         users[userindex].userBudget.highSpendingAmount = user_hs_choice;
                         cout<<"Budget Saved.\n"
                             <<"\n";
-                        break;
-                }
-                case 5: {
+                        
+                
+}
+
+void viewBudgetSettings(User users[], int userindex){
+
                     cout << fixed << setprecision(2);
                     cout<<"Budget Settings For - "<<users[userindex].name<<endl;
                     cout<<"  "<<"Total Monthly Budget: "<<users[userindex].userBudget.totalMonthlyLimit<<endl;
@@ -360,8 +366,47 @@ void Budgets(User users[], int &userCount){
                         }
                     }
                     cout<<"\n";
-                    break;  
-                }
+                      
+                
+}
+
+void Budgets(User users[], int &userCount){
+        cout<<"=== Budgets === \n";
+
+         if(userCount == 0) {
+        cout << "There are no users yet. Add a user first (main menu option 1).\n";
+        return;   
+        }
+
+        cout<<"User:\n";
+        displayUsers(users, userCount);
+        int searchID;
+        cout<<"Enter user ID (0 to cancel): ";
+        cin>>searchID;
+        if(searchID == 0){
+            return;
+        }
+        int userindex = findUserIndex(users, userCount, searchID);
+        if(userindex == -1){
+            cout<<"User not found.";
+            return;
+        }
+        int userChoice;
+        do {
+         cout<<"1. Set total monthly budget\n"
+            <<"2. Set a category limit\n"
+            <<"3. Set warning limit (percent)\n"
+            <<"4. Set high-spending amount for single expenses\n"
+            <<"5. View budget settings\n"
+            <<"0. Back\n"
+            <<"Choose an option: ";
+            cin>>userChoice;
+            switch(userChoice){
+                case 1: setTotalBudget(users, userindex); break;
+                case 2: setCategoryBudget(users, userindex); break;
+                case 3: setWarningLimit(users, userindex); break;
+                case 4: setHighSpendingAmount(users, userindex); break;
+                case 5: viewBudgetSettings(users, userindex); break;
                 case 0:
                     return;
                 default: cout<<"Please enter a whole number.\n"
@@ -417,13 +462,7 @@ void updateUser(User users[], int &userCount){
     if(searchID == 0){
         return;
     }
-    int index = -1;
-    for(int i = 0; i < userCount; i++){
-        if(users[i].userID == searchID){
-            index = i;
-            break;
-        }
-    }
+    int index = findUserIndex(users, userCount, searchID);
     if(index == -1){
         cout<<"User not found.";
         return;
@@ -517,90 +556,50 @@ void MainMenu(){
 
         /* Case 4 */
 
-void CashBalance_Flow(User users[], int userCount, Transaction transactionsArray[], int transactionCount){
-    cout<<"=== Balances and cash flow ===\n";
-    if(userCount==0){
-        cout << "There are no users yet. Add a user first (main menu option 1).\n";
-        return; 
-    }
-    cout<<"User:\n";
-        for(int i = 0; i < userCount; i++){
-            cout<<"  "<<users[i].userID<<" - "<<users[i].name<<endl;
-    }
-    int searchID;
-        cout<<"Enter user ID (0 to cancel): ";
-        cin>>searchID;
-        if(searchID == 0){
-            return;
-        }
-        int userindex = -1;
-        for(int i = 0; i < userCount; i++){
-            if(users[i].userID == searchID){
-                userindex = i;
-                break;
-            }
-        }
-        if(userindex == -1){
-            cout<<"User not found.";
-            return;
-        }
-        int user_Choice; 
-    do{
-        cout<<"1. Monthly Summary(Income, expenses, balance)\n"
-        <<"2. Category totals for a month\n"
-        <<"3. Compare a month with the previous month\n"
-        <<"0. Back \n"
-        <<"Choose an option: ";
-    cin>>user_Choice;
-    switch (user_Choice)
-    {
-        case 1: {
+void monthlyCashSummary(User users[], int userindex, int searchID,
+    Transaction transactionsArray[], int transactionCount){
+
 
                 int userYear, userMonth;
-                cout << "Year (for example 2026): ";
-                cin >> userYear;
-
-                cout << "Month (1-12): ";
-                cin >> userMonth;
-
-                if(userMonth < 1 || userMonth > 12){
-                    cout << "Invalid Month.\n";
-                    break;
-                }
+                getMonthYear(userYear, userMonth);
 
                 double total_Income = 0;
                 double total_Expense = 0;
 
+                bool hasUserTransactions = false;
+
                 for(int i = 0; i < transactionCount; i++){
 
                     if(transactionsArray[i].transaction_UserID == searchID){
+                        hasUserTransactions = true;
 
                         string date = transactionsArray[i].transaction_Date;
 
                         if(date.size() >= 7){
 
-                            int transactionYear = stoi(date.substr(0, 4));
-                            int transactionMonth = stoi(date.substr(5, 2));
+                            int transactionYear, transactionMonth;
+        getTransactionMonth(date, transactionYear, transactionMonth);
 
                             if(transactionYear == userYear &&
                             transactionMonth == userMonth){
 
-                                if(transactionsArray[i].transaction_Type == "Income" ||
-                                transactionsArray[i].transaction_Type == "income"){
+                                if(isIncome(transactionsArray[i].transaction_Type)){
 
                                     total_Income += transactionsArray[i].transaction_Amount;
                                 }
 
-                                else if(transactionsArray[i].transaction_Type == "Expense" ||
-                                        transactionsArray[i].transaction_Type == "expense"){
+                                else if(isExpense(transactionsArray[i].transaction_Type)){
 
                                     total_Expense += transactionsArray[i].transaction_Amount;
                                 }
                             }
                         }
-                    } else {
-                        cout<<"No transaction record found on this ID.";
                     }
+                }
+
+                if(!hasUserTransactions){
+                    cout << "No transaction record found on this ID.\\n";
+                    return;
                 }
 
                 double balance = total_Income - total_Expense;
@@ -623,21 +622,15 @@ void CashBalance_Flow(User users[], int userCount, Transaction transactionsArray
                     cout << "Result: Overspending of " << -balance << " this month.\n";
                 }
 
-                break;
-                }
+                
+                
+}
 
-        case 2: {
+void monthlyCategoryTotals(User users[], int userindex, int searchID,
+    Transaction transactionsArray[], int transactionCount){
+
                     int userYear, userMonth;
-                    cout << "Year (for example 2026): ";
-                    cin >> userYear;
-
-                    cout << "Month (1-12): ";
-                    cin >> userMonth;
-
-                    if(userMonth < 1 || userMonth > 12){
-                        cout << "Invalid Month.\n";
-                        break;
-                    }
+                    getMonthYear(userYear, userMonth);
 
                     double categorySpent[NUM_CATEGORIES] = {};
 
@@ -645,15 +638,14 @@ void CashBalance_Flow(User users[], int userCount, Transaction transactionsArray
 
                         if(transactionsArray[i].transaction_UserID == searchID){
 
-                            if(transactionsArray[i].transaction_Type == "Expense" ||
-                            transactionsArray[i].transaction_Type == "expense"){
+                            if(isExpense(transactionsArray[i].transaction_Type)){
 
                                 string date = transactionsArray[i].transaction_Date;
 
                                 if(date.size() >= 7){
 
-                                    int transactionYear = stoi(date.substr(0, 4));
-                                    int transactionMonth = stoi(date.substr(5, 2));
+                                    int transactionYear, transactionMonth;
+        getTransactionMonth(date, transactionYear, transactionMonth);
 
                                     if(transactionYear == userYear &&
                                     transactionMonth == userMonth){
@@ -732,22 +724,17 @@ void CashBalance_Flow(User users[], int userCount, Transaction transactionsArray
                     cout << left << setw(20) << "TOTAL"
                         << right << setw(12) << totalSpent << endl;
 
-                    break;
-                }
-        case 3: {
+                    
+                
+}
+
+void compareMonthlyCashFlow(User users[], int userindex, int searchID,
+    Transaction transactionsArray[], int transactionCount){
+
 
                 int userYear, userMonth;
 
-                cout << "Year (for example 2026): ";
-                cin >> userYear;
-
-                cout << "Month (1-12): ";
-                cin >> userMonth;
-
-                if(userMonth < 1 || userMonth > 12){
-                    cout << "Invalid Month.\n";
-                    break;
-                }
+                getMonthYear(userYear, userMonth);
 
                 // Calculate previous month
                 int previousMonth = userMonth - 1;
@@ -779,8 +766,8 @@ void CashBalance_Flow(User users[], int userCount, Transaction transactionsArray
 
                         if(date.size() >= 7){
 
-                            int transactionYear = stoi(date.substr(0, 4));
-                            int transactionMonth = stoi(date.substr(5, 2));
+                            int transactionYear, transactionMonth;
+        getTransactionMonth(date, transactionYear, transactionMonth);
 
                             bool isCurrentMonth =
                                 transactionYear == userYear &&
@@ -793,8 +780,7 @@ void CashBalance_Flow(User users[], int userCount, Transaction transactionsArray
                             if(isCurrentMonth || isPreviousMonth){
 
                                 // Income
-                                if(transactionsArray[i].transaction_Type == "Income" ||
-                                transactionsArray[i].transaction_Type == "income"){
+                                if(isIncome(transactionsArray[i].transaction_Type)){
 
                                     if(isCurrentMonth){
                                         currentIncome += transactionsArray[i].transaction_Amount;
@@ -805,8 +791,7 @@ void CashBalance_Flow(User users[], int userCount, Transaction transactionsArray
                                 }
 
                                 // Expenses
-                                else if(transactionsArray[i].transaction_Type == "Expense" ||
-                                        transactionsArray[i].transaction_Type == "expense"){
+                                else if(isExpense(transactionsArray[i].transaction_Type)){
 
                                     if(isCurrentMonth){
                                         currentExpense += transactionsArray[i].transaction_Amount;
@@ -815,34 +800,19 @@ void CashBalance_Flow(User users[], int userCount, Transaction transactionsArray
                                         previousExpense += transactionsArray[i].transaction_Amount;
                                     }
 
-                                    // Find category
+                                    int categoryIndex = -1;
                                     for(int j = 0; j < NUM_CATEGORIES; j++){
-
                                         if(transactionsArray[i].transaction_Category == categoryNames[j]){
-
-                                            if(isCurrentMonth){
-                                                currentCategory[j] += transactionsArray[i].transaction_Amount;
-                                            }
-                                            else{
-                                                previousCategory[j] += transactionsArray[i].transaction_Amount;
-                                            }
-
+                                            categoryIndex = j;
                                             break;
                                         }
-
-                                        // Support old transport category names
-                                        if(j == 1 &&
-                                        (transactionsArray[i].transaction_Category == "transport" ||
-                                            transactionsArray[i].transaction_Category == "Transport")){
-
-                                            if(isCurrentMonth){
-                                                currentCategory[j] += transactionsArray[i].transaction_Amount;
-                                            }
-                                            else{
-                                                previousCategory[j] += transactionsArray[i].transaction_Amount;
-                                            }
-
-                                            break;
+                                    }
+                                    if(categoryIndex != -1){
+                                        if(isCurrentMonth){
+                                            currentCategory[categoryIndex] += transactionsArray[i].transaction_Amount;
+                                        }
+                                        else{
+                                            previousCategory[categoryIndex] += transactionsArray[i].transaction_Amount;
                                         }
                                     }
                                 }
@@ -912,8 +882,45 @@ void CashBalance_Flow(User users[], int userCount, Transaction transactionsArray
                     }
                 }
 
-                break;
+                
+        
+}
+
+void CashBalance_Flow(User users[], int userCount, Transaction transactionsArray[], int transactionCount){
+    cout<<"=== Balances and cash flow ===\n";
+    if(userCount==0){
+        cout << "There are no users yet. Add a user first (main menu option 1).\n";
+        return; 
+    }
+    cout<<"User:\n";
+        for(int i = 0; i < userCount; i++){
+            cout<<"  "<<users[i].userID<<" - "<<users[i].name<<endl;
+    }
+    int searchID;
+        cout<<"Enter user ID (0 to cancel): ";
+        cin>>searchID;
+        if(searchID == 0){
+            return;
         }
+        int userindex = findUserIndex(users, userCount, searchID);
+        if(userindex == -1){
+            cout<<"User not found.";
+            return;
+        }
+        int user_Choice; 
+    do{
+        cout<<"1. Monthly Summary(Income, expenses, balance)\n"
+        <<"2. Category totals for a month\n"
+        <<"3. Compare a month with the previous month\n"
+        <<"0. Back \n"
+        <<"Choose an option: ";
+    cin>>user_Choice;
+    switch (user_Choice)
+    {
+        case 1: monthlyCashSummary(users, userindex, searchID, transactionsArray, transactionCount); break;
+
+        case 2: monthlyCategoryTotals(users, userindex, searchID, transactionsArray, transactionCount); break;
+        case 3: compareMonthlyCashFlow(users, userindex, searchID, transactionsArray, transactionCount); break;
         default:
         cout<<"Please enter a valid option.\n";
         break;
@@ -940,13 +947,7 @@ void UnusualHigh_Spending(User users[], int userCount, Transaction transactionAr
         if(searchID == 0){
             return;
         }
-        int userindex = -1;
-        for(int i = 0; i < userCount; i++){
-            if(users[i].userID == searchID){
-                userindex = i;
-                break;
-            }
-        }
+        int userindex = findUserIndex(users, userCount, searchID);
         if(userindex == -1){
             cout<<"User not found.";
             return;
@@ -970,8 +971,8 @@ void UnusualHigh_Spending(User users[], int userCount, Transaction transactionAr
             if(transactionArray[i].transaction_UserID == searchID){
                 string date = transactionArray[i].transaction_Date;
                 if(date.size() >=7 ){
-                    int transactionYear = stoi(date.substr(0,4));
-                    int transactionMonth = stoi(date.substr(5,2));
+                    int transactionYear, transactionMonth;
+        getTransactionMonth(date, transactionYear, transactionMonth);
                     if(transactionYear == userYear && transactionMonth == userMonth){
                         if(transactionArray[i].transaction_Type == "Expense" || transactionArray[i].transaction_Type == "expense" ){
                             totalExpenses += transactionArray[i].transaction_Amount;
@@ -1057,11 +1058,10 @@ void UnusualHigh_Spending(User users[], int userCount, Transaction transactionAr
                     if(transactionArray[i].transaction_UserID == searchID){
                         string date = transactionArray[i].transaction_Date;
                         if(date.size() >= 7){
-                            int transactionYear = stoi(date.substr(0,4));
-                            int transactionMonth = stoi(date.substr(5,2));
+                            int transactionYear, transactionMonth;
+                            getTransactionMonth(date, transactionYear, transactionMonth);
                             if(transactionYear == userYear && transactionMonth == userMonth){
-                                if(transactionArray[i].transaction_Type == "Expense" ||
-                                transactionArray[i].transaction_Type == "expense"){
+                                if(isExpense(transactionArray[i].transaction_Type)){
                                     if(transactionArray[i].transaction_Amount >
                                     users[userindex].userBudget.highSpendingAmount){
                                         if(!highSpendingFound){
@@ -1120,10 +1120,7 @@ void monthlyReport(User users[], int &userCount,
     }
     cout << "Users:\n";
 
-    for(int i = 0; i < userCount; i++){
-        cout << "  " << users[i].userID << " - "
-             << users[i].name << endl;
-    }
+    displayUsers(users, userCount);
     int searchID;
 
     cout << "Enter user ID (0 to cancel): ";
@@ -1133,14 +1130,7 @@ void monthlyReport(User users[], int &userCount,
         return;
     }
 
-    int userindex = -1;
-
-    for(int i = 0; i < userCount; i++){
-        if(users[i].userID == searchID){
-            userindex = i;
-            break;
-        }
-    }
+    int userindex = findUserIndex(users, userCount, searchID);
 
     if(userindex == -1){
         cout << "User not found.\n";
@@ -1149,11 +1139,7 @@ void monthlyReport(User users[], int &userCount,
 
     int userYear, userMonth;
 
-    cout << "Year (for example 2026): ";
-    cin >> userYear;
-
-    cout << "Month (1-12): ";
-    cin >> userMonth;
+    getMonthYear(userYear, userMonth);
 
     while(userMonth < 1 || userMonth > 12){
         cout << "Invalid Month.\n";
@@ -1172,21 +1158,24 @@ void monthlyReport(User users[], int &userCount,
             string date = transactionArray[i].transaction_Date;
 
             if(date.size() >= 7){
-                int transactionYear = stoi(date.substr(0, 4));
-                int transactionMonth = stoi(date.substr(5, 2));
+                int transactionYear, transactionMonth;
+        getTransactionMonth(date, transactionYear, transactionMonth);
                 if(transactionYear == userYear &&
                    transactionMonth == userMonth){
-                    if(transactionArray[i].transaction_Type == "Income" ||
-                       transactionArray[i].transaction_Type == "income"){
+                    if(isIncome(transactionArray[i].transaction_Type)){
                         total_Income += transactionArray[i].transaction_Amount;
                     }
-                    else if(transactionArray[i].transaction_Type == "Expense" ||
-                            transactionArray[i].transaction_Type == "expense"){
+                    else if(isExpense(transactionArray[i].transaction_Type)){
                         total_Expense += transactionArray[i].transaction_Amount;
+                        int categoryIndex = -1;
                         for(int j = 0; j < NUM_CATEGORIES; j++){
                             if(transactionArray[i].transaction_Category == categoryNames[j]){
-                                categorySpent[j] += transactionArray[i].transaction_Amount;
+                                categoryIndex = j;
+                                break;
                             }
+                        }
+                        if(categoryIndex != -1){
+                            categorySpent[categoryIndex] += transactionArray[i].transaction_Amount;
                         }
                     }
                 }
@@ -1264,8 +1253,8 @@ for(int i = 0; i < transactionCount; i++){
     string date = transactionArray[i].transaction_Date;
     if(date.size() < 7)
         continue;
-    int year = stoi(date.substr(0, 4));
-    int month = stoi(date.substr(5, 2));
+    int year, month;
+        getTransactionMonth(date, year, month);
     if(year == userYear && month == userMonth){
         if(transactionArray[i].transaction_Amount > largestExpense){
             largestExpense = transactionArray[i].transaction_Amount;
@@ -1285,8 +1274,8 @@ else{
         string date = transactionArray[i].transaction_Date;
         if(date.size() < 7)
             continue;
-        int year = stoi(date.substr(0, 4));
-        int month = stoi(date.substr(5, 2));
+        int year, month;
+        getTransactionMonth(date, year, month);
         if(year == userYear && month == userMonth &&
            transactionArray[i].transaction_Amount == largestExpense){
             cout << "  " << transactionArray[i].transaction_Amount
@@ -1295,12 +1284,6 @@ else{
         }
     }
 }
-    else{
-        cout << "  " << transactionArray[largestExpenseIndex].transaction_Amount
-             << " - " << transactionArray[largestExpenseIndex].transaction_Category
-             << " (" << transactionArray[largestExpenseIndex].transaction_Date
-             << ")\n";
-    }
 }
 
 void Category_by_month(User users[], int &userCount,
@@ -1315,10 +1298,7 @@ void Category_by_month(User users[], int &userCount,
 
     cout << "Users:\n";
 
-    for(int i = 0; i < userCount; i++){
-        cout << "  " << users[i].userID << " - "
-             << users[i].name << endl;
-    }
+    displayUsers(users, userCount);
 
     int searchID;
 
@@ -1329,14 +1309,7 @@ void Category_by_month(User users[], int &userCount,
         return;
     }
 
-    int userindex = -1;
-
-    for(int i = 0; i < userCount; i++){
-        if(users[i].userID == searchID){
-            userindex = i;
-            break;
-        }
-    }
+    int userindex = findUserIndex(users, userCount, searchID);
 
     if(userindex == -1){
         cout << "User not found.\n";
@@ -1345,11 +1318,7 @@ void Category_by_month(User users[], int &userCount,
 
     int userYear, userMonth;
 
-    cout << "Year (for example 2026): ";
-    cin >> userYear;
-
-    cout << "Month (1-12): ";
-    cin >> userMonth;
+    getMonthYear(userYear, userMonth);
 
     while(userMonth < 1 || userMonth > 12){
         cout << "Invalid Month.\n";
@@ -1381,28 +1350,29 @@ void Category_by_month(User users[], int &userCount,
 
         if(transactionArray[i].transaction_UserID == searchID){
 
-            if(transactionArray[i].transaction_Type == "Expense" ||
-               transactionArray[i].transaction_Type == "expense"){
+            if(isExpense(transactionArray[i].transaction_Type)){
 
                 string date = transactionArray[i].transaction_Date;
 
                 if(date.size() >= 7){
 
-                    int transactionYear = stoi(date.substr(0, 4));
-                    int transactionMonth = stoi(date.substr(5, 2));
+                    int transactionYear, transactionMonth;
+        getTransactionMonth(date, transactionYear, transactionMonth);
 
                     for(int m = 0; m < 6; m++){
 
                         if(transactionYear == reportYears[m] &&
                            transactionMonth == reportMonths[m]){
 
+                            int categoryIndex = -1;
                             for(int j = 0; j < NUM_CATEGORIES; j++){
-
                                 if(transactionArray[i].transaction_Category == categoryNames[j]){
-
-                                    categoryMonth[j][m] += transactionArray[i].transaction_Amount;
+                                    categoryIndex = j;
                                     break;
                                 }
+                            }
+                            if(categoryIndex != -1){
+                                categoryMonth[categoryIndex][m] += transactionArray[i].transaction_Amount;
                             }
 
                             break;
@@ -1490,7 +1460,259 @@ void Reports(User users[], int &userCount,
         }
     }while(userChoice != 0);
 }
- 
+        /* Case 7 */
+        void displayTransaction(Transaction transactionsArray[], int i){
+
+            cout << left
+                << setw(6)  << transactionsArray[i].transactionID
+                << setw(9)  << transactionsArray[i].transaction_UserID
+                << setw(11) << transactionsArray[i].transaction_Date
+                << setw(9)  << transactionsArray[i].transaction_Type
+                << setw(14) << transactionsArray[i].transaction_Category
+                << setw(12) << transactionsArray[i].transaction_Account
+                << right << setw(10) << fixed << setprecision(2)
+                << transactionsArray[i].transaction_Amount
+                << "  "
+                << left << transactionsArray[i].transaction_Description
+                << endl;
+            }
+            void displayTransactionHeader(){
+
+                cout << "\n"
+                    << left
+                    << setw(6)  << "ID"
+                    << setw(9)  << "UserID"
+                    << setw(11) << "Date"
+                    << setw(9)  << "Type"
+                    << setw(14) << "Category"
+                    << setw(12) << "Account"
+                    << right << setw(10) << "Amount"
+                    << "  Description\n";
+
+                cout << "--------------------------------------------------------------------------------------------\n";
+            }
+        void searchTransactions(User users[], int &userCount, Transaction transactionsArray[], int &transactionCount){
+            int userChoice;
+                cout<<"=== Search transactions ===\n"
+                    <<"1. By transaction ID\n"
+                    <<"2. By date\n"
+                    <<"3. By category\n"
+                    <<"4. By part of the description\n"
+                    <<"0. Back\n"
+                    <<"Choose an option: ";
+                    cin>>userChoice;
+                    switch(userChoice){
+
+                        case 1: {
+                            int user_TRANS_id;
+                                cout<<"Transaction ID: ";
+                                cin>>user_TRANS_id;
+                                while(user_TRANS_id <= 0){
+                                    cout<<"Please enter a number between 1 and 1000000.\n";
+                                    cout<<"Transaction ID: ";
+                                    cin>>user_TRANS_id;
+                                }
+                                bool found = false;
+                                for(int i = 0; i<transactionCount; i++){
+                                    if(user_TRANS_id == transactionsArray[i].transactionID){
+                                        if(found == false){
+                                            displayTransactionHeader();
+                                        }  
+                                       displayTransaction(transactionsArray, i);
+                                        found = true;
+                                    } 
+                                }
+                                if(found == false){
+                                     cout<<"No matching transactions found.\n";
+                                }
+                                break;
+                        }
+                    case 2:    { 
+                                string userDate;
+                                cout<<"Date (YYYY-MM-DD): ";
+                                cin>>userDate;
+                                if(userDate.size()<10 || userDate.size()>10){
+                                    cout<<"Invalid date. Use the format YYYY-MM-DD (for example 2026-03-15).\n";
+                                }
+                                bool found = false;
+                                for(int i = 0; i<transactionCount; i++){
+                                    if(userDate == transactionsArray[i].transaction_Date){
+                                        if(found == false){
+                                            displayTransactionHeader();
+                                        }  
+                                        displayTransaction(transactionsArray, i);
+                                        found = true;
+                                    }
+                                }
+                                if(found == false){
+                                    cout<<"No matching transactions found.\n";
+                                }
+                                break;
+                    }
+                    case 3: 
+                    {
+                            int userCategoryChoice;
+                            cout<<"Categories:\n";
+                            for(int i=0; i<NUM_CATEGORIES; i++){
+                                cout<<1 + i<<". "<<categoryNames[i]<<endl;
+                            }
+                            cout<<"Enter your Choice: ";
+                            cin>>userCategoryChoice;
+                            bool found = false;
+                            if(userCategoryChoice >= 1 && userCategoryChoice <= NUM_CATEGORIES){
+                                for(int i = 0; i<transactionCount; i++){
+                                    if(categoryNames[userCategoryChoice - 1] == transactionsArray[i].transaction_Category){
+                                          if(found == false){
+                                                  displayTransactionHeader();
+                                                }  
+                                                displayTransaction(transactionsArray, i);
+                                        found = true;
+                                    }
+                                }
+                            }
+                            if(found == false){
+                                cout<<"No matching transactions found.\n";
+                            }
+                            break;
+                        }
+                    case 4: 
+                    {
+                    string userDescription;
+                    cout<<"Text to look for in the description: ";
+                    cin.ignore();
+                    getline(cin, userDescription);
+                    bool found = false;
+                    for(int i = 0; i<transactionCount; i++){
+                                if(transactionsArray[i].transaction_Description.find(userDescription) != string::npos){
+                                    if(found == false){
+                                                displayTransactionHeader();
+                                                }  
+                                                displayTransaction(transactionsArray, i);
+                                    found = true;
+                                }
+                            }
+                            if(found == false){
+                                cout<<"No matching transactions found.\n";
+                            }
+                            break;
+                    }
+                    default: cout<<"Please enter a number between 1 - 4\n";
+                            break;
+                }
+        }
+        
+void sortViewTransaction(User users[], int &userCount, Transaction transactionArrays[], int &transactionCount){
+
+    cout << "=== Sort and view transactions ===\n"
+         << "Sort by:\n"
+         << "1. Date\n"
+         << "2. Amount\n"
+         << "Choose an option: ";
+
+    int userChoice;
+    cin >> userChoice;
+
+    switch(userChoice){
+        case 1: {
+            int dateChoice;
+            cout << "Order:\n"
+                 << "1. Ascending (oldest first)\n"
+                 << "2. Descending (newest first)\n"
+                 << "Choose an option: ";
+            cin >> dateChoice;
+            if(dateChoice < 1 || dateChoice > 2){
+                cout << "Invalid choice.\n";
+                break;
+            }
+            int transactionChoice;
+            cout << "Show transactions for which user ID? (0 = all users): ";
+            cin >> transactionChoice;
+            Transaction sortedTransaction[MAX_TRANSACTIONS];
+            int sorted = 0;
+            for(int i = 0; i < transactionCount; i++){
+                if(transactionChoice == 0 ||
+                   transactionChoice == transactionArrays[i].transaction_UserID){
+                    sortedTransaction[sorted] = transactionArrays[i];
+                    sorted++;
+                }
+            }
+            for(int i = 0; i < sorted - 1; i++){
+                for(int j = 0; j < sorted - i - 1; j++){
+                    if((dateChoice == 1 &&
+                        sortedTransaction[j].transaction_Date > sortedTransaction[j + 1].transaction_Date) ||
+                       (dateChoice == 2 &&
+                        sortedTransaction[j].transaction_Date < sortedTransaction[j + 1].transaction_Date)){
+                        Transaction temp = sortedTransaction[j];
+                        sortedTransaction[j] = sortedTransaction[j + 1];
+                        sortedTransaction[j + 1] = temp;
+                    }
+                }
+            }
+            if(sorted > 0){
+                displayTransactionHeader();
+                for(int i = 0; i < sorted; i++){
+                    displayTransaction(sortedTransaction, i);
+                }
+                cout << sorted << " transaction(s) shown.\n";
+            }
+            else{
+                cout << "No matching transactions found.\n";
+            }
+            break;
+        }
+        case 2: {
+            int amountChoice;
+            cout << "Order:\n"
+                 << "1. Ascending (lowest amount first)\n"
+                 << "2. Descending (highest amount first)\n"
+                 << "Choose an option: ";
+            cin >> amountChoice;
+            if(amountChoice < 1 || amountChoice > 2){
+                cout << "Invalid choice.\n";
+                break;
+            }
+            int transactionChoice;
+            cout << "Show transactions for which user ID? (0 = all users): ";
+            cin >> transactionChoice;
+            Transaction sortedTransaction[MAX_TRANSACTIONS];
+            int sorted = 0;
+            for(int i = 0; i < transactionCount; i++){
+                if(transactionChoice == 0 ||
+                   transactionChoice == transactionArrays[i].transaction_UserID){
+                    sortedTransaction[sorted] = transactionArrays[i];
+                    sorted++;
+                }
+            }
+            for(int i = 0; i < sorted - 1; i++){
+                for(int j = 0; j < sorted - i - 1; j++){
+                    if((amountChoice == 1 &&
+                        sortedTransaction[j].transaction_Amount > sortedTransaction[j + 1].transaction_Amount) ||
+                       (amountChoice == 2 &&
+                        sortedTransaction[j].transaction_Amount < sortedTransaction[j + 1].transaction_Amount)){
+                        Transaction temp = sortedTransaction[j];
+                        sortedTransaction[j] = sortedTransaction[j + 1];
+                        sortedTransaction[j + 1] = temp;
+                    }
+                }
+            }
+            if(sorted > 0){
+                displayTransactionHeader();
+                for(int i = 0; i < sorted; i++){
+                    displayTransaction(sortedTransaction, i);
+                }
+                cout << sorted << " transaction(s) shown.\n";
+            }
+            else{
+                cout << "No matching transactions found.\n";
+            }
+            break;
+        }
+        default:
+            cout << "Invalid option.\n";
+            break;
+    }
+}
+
         /* Saving Data into Text files  */
 
 void saveUsers(User users[], int userCount){
@@ -1652,6 +1874,7 @@ int main(){
     loadUsers(users, userCount);
     loadTransactions(transactionsArray, transactionCount);
     loadBudgets(users, userCount);
+
     int budgetCount = 0;
     for(int i = 0; i < userCount; i++){
 
@@ -1700,10 +1923,10 @@ int main(){
                     Reports(users, userCount, transactionsArray, transactionCount);
                     break;
                 case 7:
-                    cout<<"Search transactions feature not implemented yet.\n";
+                    searchTransactions(users, userCount, transactionsArray, transactionCount);
                     break;
                 case 8:
-                    cout<<"Sort and view transactions feature not implemented yet.\n";
+                    sortViewTransaction(users, userCount, transactionsArray, transactionCount);
                     break;
                 case 9:
                     loadDemoData(users, userCount, transactionsArray, transactionCount);
