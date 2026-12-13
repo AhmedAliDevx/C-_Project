@@ -7,7 +7,7 @@ using namespace std;
 
 
 const int MAX_ACCOUNTS = 3;
-const int MAX_USERS = 10;
+const int MAX_USERS = 11; // Space for 10 regular users and one demo user
 const int MAX_TRANSACTIONS = 100;
 const int NUM_CATEGORIES = 6;
 
@@ -84,6 +84,25 @@ bool isIncome(const string &type){
     return type == "Income" || type == "income";
 }
 
+void checkBudgetWarning(const string &budgetName, double alreadySpent,
+                        double newAmount, double limit, int warningPercent){
+    if(limit <= 0) return;
+
+    double projectedSpending = alreadySpent + newAmount;
+    if(projectedSpending > limit){
+        cout << "[FLAGGED] " << budgetName << " will be over budget by "
+             << projectedSpending - limit << ".\n";
+    }
+    else if(projectedSpending == limit){
+        cout << "Warning: " << budgetName << " will reach its budget limit.\n";
+    }
+    else if(warningPercent > 0 &&
+            projectedSpending >= limit * warningPercent / 100.0){
+        cout << "Warning: " << budgetName << " will reach "
+             << warningPercent << "% of its budget.\n";
+    }
+}
+
 void loadDemoData(User users[], int &userCount,
                   Transaction transactions[], int &transactionCount) {
 
@@ -94,27 +113,67 @@ void loadDemoData(User users[], int &userCount,
         return;
     }
 
-    int demoUserIndex = 0;
-    if(userCount == 0) {
-        users[0].userID = 1;
-        users[0].name = "Demo User";
-        users[0].accountNames[0] = "Cash";
-        users[0].accountCount = 1;
-        userCount = 1;
+    int demoUserIndex = -1;
+    for(int i = 0; i < userCount; i++) {
+        if(users[i].name == "Demo User") {
+            demoUserIndex = i;
+            break;
+        }
     }
 
-    if(users[demoUserIndex].accountCount == 0) {
-        users[demoUserIndex].accountNames[0] = "Cash";
+    if(demoUserIndex == -1) {
+        if(userCount >= MAX_USERS) {
+            cout << "No space left to create the demo user.\n";
+            return;
+        }
+
+        int newUserID = 1;
+        for(int i = 0; i < userCount; i++) {
+            if(users[i].userID >= newUserID) {
+                newUserID = users[i].userID + 1;
+            }
+        }
+
+        demoUserIndex = userCount;
+        users[demoUserIndex].userID = newUserID;
+        users[demoUserIndex].name = "Demo User";
+        users[demoUserIndex].accountNames[0] = "Demo Account";
         users[demoUserIndex].accountCount = 1;
+        userCount++;
+    }
+
+    int demoAccountIndex = -1;
+    for(int i = 0; i < users[demoUserIndex].accountCount; i++) {
+        if(users[demoUserIndex].accountNames[i] == "Demo Account") {
+            demoAccountIndex = i;
+            break;
+        }
+    }
+    if(demoAccountIndex == -1) {
+        if(users[demoUserIndex].accountCount >= MAX_ACCOUNTS) {
+            cout << "No space left to create the demo account.\n";
+            return;
+        }
+        demoAccountIndex = users[demoUserIndex].accountCount;
+        users[demoUserIndex].accountNames[demoAccountIndex] = "Demo Account";
+        users[demoUserIndex].accountCount++;
     }
 
     const int demoUserID = users[demoUserIndex].userID;
-    const string demoAccount = users[demoUserIndex].accountNames[0];
+    const string demoAccount = users[demoUserIndex].accountNames[demoAccountIndex];
+
+    int nextTransactionID = 1;
+    for(int i = 0; i < transactionCount; i++) {
+        if(transactions[i].transactionID >= nextTransactionID) {
+            nextTransactionID = transactions[i].transactionID + 1;
+        }
+    }
+
     int loadedCount = 0;
     int skippedCount = 0;
     Transaction demo;
 
-    while(transactionCount < MAX_TRANSACTIONS) {
+    while(true) {
         if(!(inFile >> demo.transactionID)) break;
         if(!(inFile >> demo.transaction_UserID)) break;
         inFile.ignore(1000, '\n');
@@ -126,23 +185,52 @@ void loadDemoData(User users[], int &userCount,
            !getline(inFile, demo.transaction_Category) ||
            !getline(inFile, demo.transaction_Description)) break;
 
-        bool alreadyLoaded = false;
-        for(int i = 0; i < transactionCount; i++) {
-            if(transactions[i].transactionID == demo.transactionID) {
-                alreadyLoaded = true;
-                break;
-            }
-        }
-        if(alreadyLoaded) {
-            skippedCount++;
-            continue;
-        }
         if(demo.transaction_Amount <= 0 ||
            (!isIncome(demo.transaction_Type) && !isExpense(demo.transaction_Type))) {
             skippedCount++;
             continue;
         }
 
+        // Remove a saved copy of this sample before adding it again below.
+        int oldDemoIndex = -1;
+        for(int i = 0; i < transactionCount; i++) {
+            bool sameSample =
+                transactions[i].transaction_Date == demo.transaction_Date &&
+                transactions[i].transaction_Amount == demo.transaction_Amount &&
+                transactions[i].transaction_Type == demo.transaction_Type &&
+                transactions[i].transaction_Category == demo.transaction_Category &&
+                transactions[i].transaction_Description == demo.transaction_Description;
+
+            if(sameSample &&
+               (transactions[i].transactionID == demo.transactionID ||
+                (transactions[i].transaction_UserID == demoUserID &&
+                 transactions[i].transaction_Account == demoAccount))) {
+                oldDemoIndex = i;
+                break;
+            }
+        }
+        if(oldDemoIndex != -1) {
+            for(int i = oldDemoIndex; i < transactionCount - 1; i++) {
+                transactions[i] = transactions[i + 1];
+            }
+            transactionCount--;
+        }
+
+        if(transactionCount >= MAX_TRANSACTIONS) {
+            skippedCount++;
+            continue;
+        }
+
+        bool idInUse = false;
+        for(int i = 0; i < transactionCount; i++) {
+            if(transactions[i].transactionID == demo.transactionID) {
+                idInUse = true;
+                break;
+            }
+        }
+        if(idInUse) {
+            demo.transactionID = nextTransactionID++;
+        }
         demo.transaction_UserID = demoUserID;
         demo.transaction_Account = demoAccount;
         transactions[transactionCount] = demo;
@@ -154,7 +242,7 @@ void loadDemoData(User users[], int &userCount,
     cout << loadedCount << " demo transaction(s) loaded for "
          << users[demoUserIndex].name << ".\n";
     if(skippedCount > 0) {
-        cout << skippedCount << " duplicate or invalid demo transaction(s) skipped.\n";
+        cout << skippedCount << " duplicate, invalid, or full-capacity demo transaction(s) skipped.\n";
     }
     if(transactionCount == MAX_TRANSACTIONS) {
         cout << "Transaction storage is full.\n";
@@ -241,6 +329,41 @@ void recordTransaction(User users[], int userCount, Transaction transactions[], 
     cout << "Description: ";
     cin.ignore();
     getline(cin, transactions[transactionCount].transaction_Description);
+
+
+    if(isExpense(transactions[transactionCount].transaction_Type) &&
+       transactions[transactionCount].transaction_Date.size() >= 7) {
+        string selectedMonth = transactions[transactionCount].transaction_Date.substr(0, 7);
+        double categorySpent = 0;
+        double monthlySpent = 0;
+
+        for(int i = 0; i < transactionCount; i++) {
+            if(transactions[i].transaction_UserID == users[userIndex].userID &&
+               isExpense(transactions[i].transaction_Type) &&
+               transactions[i].transaction_Date.size() >= 7 &&
+               transactions[i].transaction_Date.substr(0, 7) == selectedMonth) {
+                monthlySpent += transactions[i].transaction_Amount;
+                if(transactions[i].transaction_Category ==
+                   transactions[transactionCount].transaction_Category) {
+                    categorySpent += transactions[i].transaction_Amount;
+                }
+            }
+        }
+
+        double newAmount = transactions[transactionCount].transaction_Amount;
+        int warningPercent = users[userIndex].userBudget.warningPercent;
+
+        checkBudgetWarning(
+            transactions[transactionCount].transaction_Category,
+            categorySpent, newAmount,
+            users[userIndex].userBudget.Category_Limit[categoryChoice - 1],
+            warningPercent);
+
+        checkBudgetWarning("Total monthly spending", monthlySpent, newAmount,
+                           users[userIndex].userBudget.totalMonthlyLimit,
+                           warningPercent);
+    }
+
     transactions[transactionCount].transactionID = transactionCount + 1;
     cout << "Transaction saved with ID "
          << transactions[transactionCount].transactionID << ".\n";
@@ -290,8 +413,8 @@ void setWarningLimit(User users[], int userindex){
                         int user_Percent;
                         cout<<"Warn when this percent of a limit is used (1-100): ";
                         cin>>user_Percent;
-                        if(user_Percent <= 0){
-                            cout<<"Please enter a valid percentage.";
+                        while(user_Percent < 1 || user_Percent > 100){
+                            cout<<"Please enter a percentage from 1 to 100: ";
                             cin>>user_Percent;
                         }
                         users[userindex].userBudget.warningPercent = user_Percent;
@@ -388,7 +511,7 @@ void Budgets(User users[], int &userCount){
 void addUser(User users[], int &userCount){
     
     cout<<"=== Add a user ===\n";
-    if(userCount >= MAX_USERS){
+    if(userCount >= MAX_USERS - 1){
     cout << "Maximum number of users reached.\n";
     return;
     }
