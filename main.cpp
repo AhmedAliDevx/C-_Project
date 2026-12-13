@@ -88,108 +88,77 @@ void loadDemoData(User users[], int &userCount,
                   Transaction transactions[], int &transactionCount) {
 
     cout << "===== Loading Demo Data =====\n";
-
-    // Check whether there is enough space
-    if(transactionCount + 30 > MAX_TRANSACTIONS) {
-        cout << "Not enough space to load demo data.\n";
+    ifstream inFile("demo_transactions.txt");
+    if(!inFile) {
+        cout << "Could not open demo_transactions.txt.\n";
         return;
     }
 
-    // Avoid loading the same demo data repeatedly
-    if(transactionCount > 0) {
-        cout << "Transactions already exist. Demo data was not loaded.\n";
-        return;
-    }
-
-    // Create a demo user if no user exists
+    int demoUserIndex = 0;
     if(userCount == 0) {
-
-        users[userCount].userID = 6 + userCount;
-        users[userCount].name = "Demo User";
-
-        users[userCount].accountNames[0] = "Cash";
-        users[userCount].accountNames[1] = "Bank";
-        users[userCount].accountCount = 2;
-
-        userCount++;
+        users[0].userID = 1;
+        users[0].name = "Demo User";
+        users[0].accountNames[0] = "Cash";
+        users[0].accountCount = 1;
+        userCount = 1;
     }
 
-    // Use the first registered user
-    int demoUserID = users[0].userID;
+    if(users[demoUserIndex].accountCount == 0) {
+        users[demoUserIndex].accountNames[0] = "Cash";
+        users[demoUserIndex].accountCount = 1;
+    }
 
-    // Use the first account belonging to that user
-    string demoAccount = users[0].accountNames[0];
+    const int demoUserID = users[demoUserIndex].userID;
+    const string demoAccount = users[demoUserIndex].accountNames[0];
+    int loadedCount = 0;
+    int skippedCount = 0;
+    Transaction demo;
 
-    Transaction demoData[30] = {
+    while(transactionCount < MAX_TRANSACTIONS) {
+        if(!(inFile >> demo.transactionID)) break;
+        if(!(inFile >> demo.transaction_UserID)) break;
+        inFile.ignore(1000, '\n');
+        if(!getline(inFile, demo.transaction_Date)) break;
+        if(!(inFile >> demo.transaction_Amount)) break;
+        inFile.ignore(1000, '\n');
+        if(!getline(inFile, demo.transaction_Type) ||
+           !getline(inFile, demo.transaction_Account) ||
+           !getline(inFile, demo.transaction_Category) ||
+           !getline(inFile, demo.transaction_Description)) break;
 
-        // JANUARY
-        {1001, "2026-01-05", 85000, "Income", "", "Others", "Monthly salary", 0},
-        {1002, "2026-01-08", 4500, "Expense", "", "Food", "Grocery shopping", 0},
-        {1003, "2026-01-15", 2000, "Expense", "", "Transportation", "Fuel", 0},
+        bool alreadyLoaded = false;
+        for(int i = 0; i < transactionCount; i++) {
+            if(transactions[i].transactionID == demo.transactionID) {
+                alreadyLoaded = true;
+                break;
+            }
+        }
+        if(alreadyLoaded) {
+            skippedCount++;
+            continue;
+        }
+        if(demo.transaction_Amount <= 0 ||
+           (!isIncome(demo.transaction_Type) && !isExpense(demo.transaction_Type))) {
+            skippedCount++;
+            continue;
+        }
 
-        // FEBRUARY
-        {1004, "2026-02-05", 85000, "Income", "", "Others", "Monthly salary", 0},
-        {1005, "2026-02-12", 6000, "Expense", "", "Utilities", "Electricity bill", 0},
-
-        // MARCH
-        {1006, "2026-03-05", 85000, "Income", "", "Others", "Monthly salary", 0},
-        {1007, "2026-03-10", 7500, "Expense", "", "Food", "Monthly groceries", 0},
-        {1008, "2026-03-18", 3000, "Expense", "", "Entertainment", "Movie and dinner", 0},
-
-        // APRIL
-        {1009, "2026-04-05", 85000, "Income", "", "Others", "Monthly salary", 0},
-        {1010, "2026-04-20", 5000, "Expense", "", "Transportation", "Vehicle maintenance", 0},
-
-        // MAY
-        {1011, "2026-05-05", 85000, "Income", "", "Others", "Monthly salary", 0},
-        {1012, "2026-05-11", 9000, "Expense", "", "Food", "Grocery shopping", 0},
-        {1013, "2026-05-25", 7000, "Expense", "", "Others", "Course fee", 0},
-
-        // JUNE
-        {1014, "2026-06-05", 85000, "Income", "", "Others", "Monthly salary", 0},
-        {1015, "2026-06-16", 6500, "Expense", "", "Utilities", "Electricity and internet", 0},
-
-        // JULY
-        {1016, "2026-07-05", 85000, "Income", "", "Others", "Monthly salary", 0},
-        {1017, "2026-07-09", 11000, "Expense", "", "Food", "Monthly groceries", 0},
-        {1018, "2026-07-22", 4500, "Expense", "", "Transportation", "Fuel", 0},
-
-        // AUGUST
-        {1019, "2026-08-05", 85000, "Income", "", "Others", "Monthly salary", 0},
-        {1020, "2026-08-19", 12000, "Expense", "", "Entertainment", "Family outing", 0},
-
-        // SEPTEMBER
-        {1021, "2026-09-05", 85000, "Income", "", "Others", "Monthly salary", 0},
-        {1022, "2026-09-10", 10000, "Expense", "", "Food", "Grocery shopping", 0},
-        {1023, "2026-09-24", 8000, "Expense", "", "Others", "Books and supplies", 0},
-
-        // OCTOBER
-        {1024, "2026-10-05", 85000, "Income", "", "Others", "Monthly salary", 0},
-        {1025, "2026-10-17", 7500, "Expense", "", "Utilities", "Monthly bills", 0},
-
-        // NOVEMBER
-        {1026, "2026-11-05", 85000, "Income", "", "Others", "Monthly salary", 0},
-        {1027, "2026-11-12", 13000, "Expense", "", "Food", "Monthly groceries", 0},
-        {1028, "2026-11-26", 6000, "Expense", "", "Transportation", "Fuel and maintenance", 0},
-
-        // DECEMBER
-        {1029, "2026-12-05", 85000, "Income", "", "Others", "Monthly salary", 0},
-        {1030, "2026-12-06", 15000, "Expense", "", "Entertainment", "December shopping", 0}
-    };
-
-    for(int i = 0; i < 30; i++) {
-
-        transactions[i] = demoData[i];
-
-        transactions[i].transaction_UserID = demoUserID;
-        transactions[i].transaction_Account = demoAccount;
-
+        demo.transaction_UserID = demoUserID;
+        demo.transaction_Account = demoAccount;
+        transactions[transactionCount] = demo;
         transactionCount++;
+        loadedCount++;
     }
+    inFile.close();
 
-    cout << "30 demo transactions loaded successfully!\n";
-    cout << "Demo user: " << users[0].name << endl;
-    cout << "Transactions cover January to December 2026.\n";
+    cout << loadedCount << " demo transaction(s) loaded for "
+         << users[demoUserIndex].name << ".\n";
+    if(skippedCount > 0) {
+        cout << skippedCount << " duplicate or invalid demo transaction(s) skipped.\n";
+    }
+    if(transactionCount == MAX_TRANSACTIONS) {
+        cout << "Transaction storage is full.\n";
+    }
 }
 void recordTransaction(User users[], int userCount, Transaction transactions[], int &transactionCount) {
     cout << "\n=== Record a transaction ===\n";

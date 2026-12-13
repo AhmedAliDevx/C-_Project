@@ -1,0 +1,264 @@
+1001
+0
+2026-01-05
+85000
+Income
+DEMO_ACCOUNT
+Others
+Monthly salary
+1002
+0
+2026-01-08
+30000
+Expense
+DEMO_ACCOUNT
+Rent
+January rent
+1003
+0
+2026-01-12
+8000
+Expense
+DEMO_ACCOUNT
+Food
+Groceries
+1004
+0
+2026-02-05
+85000
+Income
+DEMO_ACCOUNT
+Others
+Monthly salary
+1005
+0
+2026-02-10
+4500
+Expense
+DEMO_ACCOUNT
+Transportation
+Transit pass and fuel
+1006
+0
+2026-02-18
+6000
+Expense
+DEMO_ACCOUNT
+Utilities
+Electricity and internet
+1007
+0
+2026-03-05
+85000
+Income
+DEMO_ACCOUNT
+Others
+Monthly salary
+1008
+0
+2026-03-11
+9000
+Expense
+DEMO_ACCOUNT
+Food
+Groceries
+1009
+0
+2026-03-20
+5000
+Expense
+DEMO_ACCOUNT
+Entertainment
+Concert tickets
+1010
+0
+2026-04-05
+85000
+Income
+DEMO_ACCOUNT
+Others
+Monthly salary
+1011
+0
+2026-04-08
+30000
+Expense
+DEMO_ACCOUNT
+Rent
+April rent
+1012
+0
+2026-05-05
+85000
+Income
+DEMO_ACCOUNT
+Others
+Monthly salary
+1013
+0
+2026-05-12
+10000
+Expense
+DEMO_ACCOUNT
+Food
+Groceries
+1014
+0
+2026-05-23
+7000
+Expense
+DEMO_ACCOUNT
+Others
+Course materials
+1015
+0
+2026-06-05
+85000
+Income
+DEMO_ACCOUNT
+Others
+Monthly salary
+1016
+0
+2026-06-16
+6500
+Expense
+DEMO_ACCOUNT
+Utilities
+Electricity and internet
+1017
+0
+2026-07-05
+85000
+Income
+DEMO_ACCOUNT
+Others
+Monthly salary
+1018
+0
+2026-07-07
+35000
+Expense
+DEMO_ACCOUNT
+Rent
+July rent
+1019
+0
+2026-07-09
+12000
+Expense
+DEMO_ACCOUNT
+Food
+Groceries and meals
+1020
+0
+2026-07-14
+6000
+Expense
+DEMO_ACCOUNT
+Transportation
+Vehicle repair and fuel
+1021
+0
+2026-07-22
+45000
+Expense
+DEMO_ACCOUNT
+Others
+Unexpected home repair
+1022
+0
+2026-08-05
+85000
+Income
+DEMO_ACCOUNT
+Others
+Monthly salary
+1023
+0
+2026-08-19
+12000
+Expense
+DEMO_ACCOUNT
+Entertainment
+Family trip
+1024
+0
+2026-09-05
+85000
+Income
+DEMO_ACCOUNT
+Others
+Monthly salary
+1025
+0
+2026-09-10
+10000
+Expense
+DEMO_ACCOUNT
+Food
+Groceries
+1026
+0
+2026-09-24
+8000
+Expense
+DEMO_ACCOUNT
+Others
+Books and supplies
+1027
+0
+2026-10-05
+85000
+Income
+DEMO_ACCOUNT
+Others
+Monthly salary
+1028
+0
+2026-10-17
+7500
+Expense
+DEMO_ACCOUNT
+Utilities
+Monthly bills
+1029
+0
+2026-11-05
+85000
+Income
+DEMO_ACCOUNT
+Others
+Monthly salary
+1030
+0
+2026-11-12
+13000
+Expense
+DEMO_ACCOUNT
+Food
+Groceries
+1031
+0
+2026-11-26
+6000
+Expense
+DEMO_ACCOUNT
+Transportation
+Fuel and maintenance
+1032
+0
+2026-12-05
+85000
+Income
+DEMO_ACCOUNT
+Others
+Monthly salary
+1033
+0
+2026-12-06
+15000
+Expense
+DEMO_ACCOUNT
+Entertainment
+December shopping
