@@ -43,12 +43,14 @@ struct User {
 };
 
 // Reusable helper functions
+// Displays all users and their IDs.
 void displayUsers(User users[], int userCount){
     for(int i = 0; i < userCount; i++){
         cout << "  " << users[i].userID << " - " << users[i].name << endl;
     }
 }
 
+// Finds a user by ID and returns their array index.
 int findUserIndex(User users[], int userCount, int searchID){
     for(int i = 0; i < userCount; i++){
         if(users[i].userID == searchID){
@@ -58,6 +60,7 @@ int findUserIndex(User users[], int userCount, int searchID){
     return -1;
 }
 
+// Reads a year and validates the month entered by the user.
 void getMonthYear(int &year, int &month){
     cout << "Year (for example 2026): ";
     cin >> year;
@@ -69,6 +72,7 @@ void getMonthYear(int &year, int &month){
     }
 }
 
+// Extracts the year and month from a transaction date.
 bool getTransactionMonth(const string &date, int &year, int &month){
     if(date.size() < 7) return false;
     year = stoi(date.substr(0, 4));
@@ -76,14 +80,17 @@ bool getTransactionMonth(const string &date, int &year, int &month){
     return true;
 }
 
+// Checks whether a transaction is an expense.
 bool isExpense(const string &type){
     return type == "Expense" || type == "expense";
 }
 
+// Checks whether a transaction is income.
 bool isIncome(const string &type){
     return type == "Income" || type == "income";
 }
 
+// Warns when a new expense approaches or exceeds a budget.
 void checkBudgetWarning(const string &budgetName, double alreadySpent,
                         double newAmount, double limit, int warningPercent){
     if(limit <= 0) return;
@@ -103,6 +110,7 @@ void checkBudgetWarning(const string &budgetName, double alreadySpent,
     }
 }
 
+// Loads sample transactions and assigns them to the demo user.
 void loadDemoData(User users[], int &userCount,
                   Transaction transactions[], int &transactionCount) {
 
@@ -248,6 +256,7 @@ void loadDemoData(User users[], int &userCount,
         cout << "Transaction storage is full.\n";
     }
 }
+// Collects and stores a new income or expense transaction.
 void recordTransaction(User users[], int userCount, Transaction transactions[], int &transactionCount) {
     cout << "\n=== Record a transaction ===\n";
     if(userCount == 0) {
@@ -369,6 +378,7 @@ void recordTransaction(User users[], int userCount, Transaction transactions[], 
          << transactions[transactionCount].transactionID << ".\n";
     transactionCount++;
 }
+// Sets or removes the user’s total monthly budget.
 void setTotalBudget(User users[], int userindex){
 
                         double monthly_budget;
@@ -384,6 +394,7 @@ void setTotalBudget(User users[], int userindex){
                     
 }
 
+// Sets the monthly spending limit for one category.
 void setCategoryBudget(User users[], int userindex){
 
                         cout<<"Categories: \n";
@@ -408,6 +419,7 @@ void setCategoryBudget(User users[], int userindex){
                     
 }
 
+// Sets the budget warning threshold as a percentage.
 void setWarningLimit(User users[], int userindex){
 
                         int user_Percent;
@@ -424,6 +436,7 @@ void setWarningLimit(User users[], int userindex){
                 
 }
 
+// Sets the threshold used to flag large individual expenses.
 void setHighSpendingAmount(User users[], int userindex){
 
                         double user_hs_choice;
@@ -439,6 +452,7 @@ void setHighSpendingAmount(User users[], int userindex){
                 
 }
 
+// Displays the selected user’s budget settings.
 void viewBudgetSettings(User users[], int userindex){
 
                     cout << fixed << setprecision(2);
@@ -462,6 +476,7 @@ void viewBudgetSettings(User users[], int userindex){
                 
 }
 
+// Menu for editing and viewing a user’s budget settings.
 void Budgets(User users[], int &userCount){
         cout<<"=== Budgets === \n";
 
@@ -508,6 +523,7 @@ void Budgets(User users[], int &userCount){
        } while (userChoice!=0);
 }
 /* Case 1 */
+// Creates a user and adds their initial account or wallet.
 void addUser(User users[], int &userCount){
     
     cout<<"=== Add a user ===\n";
@@ -542,6 +558,7 @@ void addUser(User users[], int &userCount){
     cout << "User created with ID " << users[userCount].userID << ".\n";
     userCount++;
 }
+// Changes a user’s name or adds another account.
 void updateUser(User users[], int &userCount){
     cout<<"=== Update user details === \n";
     int searchID;
@@ -583,6 +600,7 @@ void updateUser(User users[], int &userCount){
                     break;
         }
 }
+// Displays users and their account names.
 void listUser(User users[], int &userCount){
     cout<<"=== Users === \n";
     cout << left
@@ -606,6 +624,7 @@ void listUser(User users[], int &userCount){
             cout<<endl;
         }
 }
+// Menu for managing users and accounts.
 void userMenu(User users[], int &userCount){
     int choice;
     do {
@@ -629,6 +648,7 @@ void userMenu(User users[], int &userCount){
     }
     }while(choice!=0);
 }
+// Displays the application’s main menu.
 void MainMenu(){
     cout<<"\n==========================================\n"
     <<"   PERSONAL FINANCE & BUDGET TRACKER\n"
@@ -648,6 +668,7 @@ void MainMenu(){
 
         /* Case 4 */
 
+// Calculates income, expenses, and balance for one month.
 void monthlyCashSummary(User users[], int userindex, int searchID,
     Transaction transactionsArray[], int transactionCount){
 
@@ -718,6 +739,7 @@ void monthlyCashSummary(User users[], int userindex, int searchID,
                 
 }
 
+// Totals monthly expenses by category and compares limits.
 void monthlyCategoryTotals(User users[], int userindex, int searchID,
     Transaction transactionsArray[], int transactionCount){
 
@@ -820,6 +842,7 @@ void monthlyCategoryTotals(User users[], int userindex, int searchID,
                 
 }
 
+// Compares income and expenses with the previous month.
 void compareMonthlyCashFlow(User users[], int userindex, int searchID,
     Transaction transactionsArray[], int transactionCount){
 
@@ -978,6 +1001,7 @@ void compareMonthlyCashFlow(User users[], int userindex, int searchID,
         
 }
 
+// Menu for monthly balance and cash-flow views.
 void CashBalance_Flow(User users[], int userCount, Transaction transactionsArray[], int transactionCount){
     cout<<"=== Balances and cash flow ===\n";
     if(userCount==0){
@@ -1023,6 +1047,7 @@ void CashBalance_Flow(User users[], int userCount, Transaction transactionsArray
 
         /* Case 5 */
 
+// Checks monthly spending against budget and high-spend limits.
 void UnusualHigh_Spending(User users[], int userCount, Transaction transactionArray[], int transactionCount){
     cout<<"=== Unusual or high spending ===\n";
      if(userCount==0){
@@ -1201,6 +1226,7 @@ void UnusualHigh_Spending(User users[], int userCount, Transaction transactionAr
 
         /* Case 6 */ 
 
+// Builds a monthly summary with categories and largest expenses.
 void monthlyReport(User users[], int &userCount,
                    Transaction transactionArray[], int &transactionCount){
 
@@ -1378,6 +1404,7 @@ else{
 }
 }
 
+// Displays category spending across six months and totals.
 void Category_by_month(User users[], int &userCount,
                        Transaction transactionArray[], int &transactionCount){
 
@@ -1528,6 +1555,7 @@ void Category_by_month(User users[], int &userCount,
     cout << setw(12) << grandTotal << endl;
 }
 
+// Menu for choosing a financial report.
 void Reports(User users[], int &userCount,
              Transaction transactionArray[], int &transactionCount){
     int userChoice;
@@ -1553,6 +1581,7 @@ void Reports(User users[], int &userCount,
     }while(userChoice != 0);
 }
         /* Case 7 */
+// Prints one transaction as a formatted table row.
         void displayTransaction(Transaction transactionsArray[], int i){
 
             cout << left
@@ -1568,6 +1597,7 @@ void Reports(User users[], int &userCount,
                 << left << transactionsArray[i].transaction_Description
                 << endl;
             }
+// Prints the headings for a transaction table.
             void displayTransactionHeader(){
 
                 cout << "\n"
@@ -1583,6 +1613,7 @@ void Reports(User users[], int &userCount,
 
                 cout << "--------------------------------------------------------------------------------------------\n";
             }
+// Finds transactions by ID, date, category, or description.
         void searchTransactions(User users[], int &userCount, Transaction transactionsArray[], int &transactionCount){
             int userChoice;
                 cout<<"=== Search transactions ===\n"
@@ -1693,6 +1724,7 @@ void Reports(User users[], int &userCount,
                 }
         }
         
+// Sorts and displays transactions by date or amount.
 void sortViewTransaction(User users[], int &userCount, Transaction transactionArrays[], int &transactionCount){
 
     cout << "=== Sort and view transactions ===\n"
@@ -1807,6 +1839,7 @@ void sortViewTransaction(User users[], int &userCount, Transaction transactionAr
 
         /* Saving Data into Text files  */
 
+// Writes user and account data to users.txt.
 void saveUsers(User users[], int userCount){
 
     ofstream outFile("users.txt");
@@ -1824,6 +1857,7 @@ void saveUsers(User users[], int userCount){
     }
     outFile.close();
 }
+// Writes transaction records to transactions.txt.
 void saveTransaction(Transaction transactionsArray[], int transactionCount){
     ofstream outFile("transactions.txt");
     if(!outFile){
@@ -1842,6 +1876,7 @@ void saveTransaction(Transaction transactionsArray[], int transactionCount){
     }
     outFile.close();
 }
+// Writes users’ budget settings to budgets.txt.
 void saveBudget(User users[], int userCount){
     ofstream outFile("budgets.txt");
     if(!outFile){
@@ -1860,6 +1895,7 @@ void saveBudget(User users[], int userCount){
     }
     outFile.close();
 }
+// Loads user and account data from users.txt.
 void loadUsers(User users[], int &userCount){
     userCount = 0;
     ifstream inFile("users.txt");
@@ -1881,6 +1917,7 @@ void loadUsers(User users[], int &userCount){
     }
     inFile.close();
 }
+// Loads transaction records from transactions.txt.
 void loadTransactions(Transaction transactionsArray[], int &transactionCount){
 
     transactionCount = 0;
@@ -1915,6 +1952,7 @@ void loadTransactions(Transaction transactionsArray[], int &transactionCount){
 
     inFile.close();
 }
+// Loads saved budget settings and matches them to users.
 void loadBudgets(User users[], int userCount){
 
     ifstream inFile("budgets.txt");
@@ -1957,6 +1995,7 @@ void loadBudgets(User users[], int userCount){
     inFile.close();
 }
 
+// Loads saved data, runs the main menu, and saves on exit.
 int main(){
     int user_Choice;
     User users[MAX_USERS];
